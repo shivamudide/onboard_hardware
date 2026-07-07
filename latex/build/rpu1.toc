@@ -1,0 +1,13 @@
+\contentsline {section}{\numberline {1}The bet}{2}{section.1}%
+\contentsline {section}{\numberline {2}Why now}{2}{section.2}%
+\contentsline {section}{\numberline {3}The physics}{2}{section.3}%
+\contentsline {section}{\numberline {4}\textsc {RPU-1}{} (proposed silicon)}{3}{section.4}%
+\contentsline {section}{\numberline {5}Simulated results}{3}{section.5}%
+\contentsline {subsection}{\numberline {5.1}$\pi _0$-class flow VLA}{3}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}GR00T-class dual-system VLA}{5}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Where \textsc {RPU-1}{} does \emph {not} win}{6}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Reactive tier (Helix-S1-class, assumed shape)}{6}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Model validation}{6}{section.6}%
+\contentsline {section}{\numberline {7}The software answer}{8}{section.7}%
+\contentsline {section}{\numberline {8}Risks (quantified)}{8}{section.8}%
+\contentsline {section}{\numberline {9}Seed milestones (\$10M)}{9}{section.9}%

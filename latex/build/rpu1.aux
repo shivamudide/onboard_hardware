@@ -1,0 +1,54 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{rtc2025}
+\citation{vlaperf2026}
+\citation{groq2022}
+\@writefile{toc}{\contentsline {section}{\numberline {1}The bet}{2}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Why now}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}The physics}{2}{section.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Roofline: at batch~1 the iterated expert step is memory-bound on every DRAM-fed machine; SRAM residency moves the roof, not the workload.}}{3}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:roofline}{{1}{3}{Roofline: at batch~1 the iterated expert step is memory-bound on every DRAM-fed machine; SRAM residency moves the roof, not the workload}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}\textsc  {RPU-1}{} (proposed silicon)}{3}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Proposed \textsc  {RPU-1}{} design point (seed money de-risks this).}}{3}{table.caption.3}\protected@file@percent }
+\newlabel{tab:rpu-spec}{{1}{3}{Proposed \rpu {} design point (seed money de-risks this)}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Simulated results}{3}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}$\pi _0$-class flow VLA}{3}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces $\pi _0$-class headline results (simulated).}}{4}{table.caption.4}\protected@file@percent }
+\newlabel{tab:pi0}{{2}{4}{$\pi _0$-class headline results (simulated)}{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Latency and energy per action chunk: $\pi _0$-class and GR00T-class workloads. GPU rows validated against published measurements.}}{4}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:headline}{{2}{4}{Latency and energy per action chunk: $\pi _0$-class and GR00T-class workloads. GPU rows validated against published measurements}{figure.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces The repeated subgraph is the wedge: iterated denoising at batch~1 re-reads all expert weights every step. Red dashed line: NVIDIA-measured GR00T DiT head on Thor (49\,ms).}}{5}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:action-loop}{{3}{5}{The repeated subgraph is the wedge: iterated denoising at batch~1 re-reads all expert weights every step. Red dashed line: NVIDIA-measured GR00T DiT head on Thor (49\,ms)}{figure.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces $\pi _0$ replan latency by phase: the co-processor removes the iterated loop from the GPU and leaves the rest of the stack untouched.}}{5}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:phases}{{4}{5}{$\pi _0$ replan latency by phase: the co-processor removes the iterated loop from the GPU and leaves the rest of the stack untouched}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}GR00T-class dual-system VLA}{5}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces GR00T-class results (simulated).}}{5}{table.caption.8}\protected@file@percent }
+\newlabel{tab:groot}{{3}{5}{GR00T-class results (simulated)}{table.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Where \textsc  {RPU-1}{} does \emph  {not} win}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces OpenVLA-7B (autoregressive): honesty section.}}{6}{table.caption.9}\protected@file@percent }
+\newlabel{tab:openvla}{{4}{6}{OpenVLA-7B (autoregressive): honesty section}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Reactive tier (Helix-S1-class, assumed shape)}{6}{subsection.5.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 80M reactive policy @ 200\,Hz (internals not public; shape assumed).}}{6}{table.caption.10}\protected@file@percent }
+\newlabel{tab:s1}{{5}{6}{80M reactive policy @ 200\,Hz (internals not public; shape assumed)}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Model validation}{6}{section.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Simulator validation against published measurements (mean absolute error $= 8\%$, $n=12$, 3 platforms).}}{6}{table.caption.11}\protected@file@percent }
+\newlabel{tab:validation}{{6}{6}{Simulator validation against published measurements (mean absolute error $= 8\%$, $n=12$, 3 platforms)}{table.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Published measured latency vs.\ simulator prediction (log--log).}}{7}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:validation}{{5}{7}{Published measured latency vs.\ simulator prediction (log--log)}{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Average system power vs.\ replan rate ($\pi _0$-class). Dots mark max sustainable replan rate per configuration.}}{7}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:power}{{6}{7}{Average system power vs.\ replan rate ($\pi _0$-class). Dots mark max sustainable replan rate per configuration}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Scaling and sensitivity analysis.}}{8}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:sensitivity}{{7}{8}{Scaling and sensitivity analysis}{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}The software answer}{8}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Risks (quantified)}{8}{section.8}\protected@file@percent }
+\bibcite{rtc2025}{1}
+\bibcite{vlaperf2026}{2}
+\bibcite{groq2022}{3}
+\bibcite{pi0}{4}
+\bibcite{groot}{5}
+\bibcite{openvla}{6}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Seed milestones (\$10M)}{9}{section.9}\protected@file@percent }
+\gdef \@abspage@last{9}

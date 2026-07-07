@@ -1,0 +1,26 @@
+workload,configuration,mode,p50_ms,p99_ms,energy_J,iter_ms,iter_J,max_replan_hz,sram_resident
+pi0,Orin (today's stack),gpu-only,381.46,514.97,15.151,166.925,5.2488,2.6,False
+pi0,"Orin (optimized, INT8)",gpu-only,121.42,163.92,5.152,41.365,1.4164,8.2,False
+pi0,Thor (today's stack),gpu-only,221.70,288.21,14.337,153.666,9.7001,4.5,False
+pi0,"Thor (optimized, FP8)",gpu-only,58.48,76.02,4.023,35.463,2.4044,17.1,False
+pi0,"RTX 4090 (optimized, offboard)",gpu-only,40.67,46.77,9.991,13.140,2.4447,24.6,False
+pi0,Orin + RPU-1 (co-processor),copro,85.57,113.76,3.739,4.752,0.0788,11.7,True
+pi0,Thor + RPU-1 (co-processor),copro,28.53,35.60,1.690,4.752,0.0788,35.1,True
+pi0,RPU-1 standalone,standalone,45.27,46.17,0.900,4.752,0.0788,22.1,True
+groot,Orin (today's stack),gpu-only,107.67,145.35,3.541,58.903,1.7383,9.3,False
+groot,"Orin (optimized, INT8)",gpu-only,25.24,34.07,0.931,10.783,0.3544,39.6,False
+groot,Thor (today's stack),gpu-only,97.86,127.22,5.993,56.928,3.3445,10.2,False
+groot,"Thor (optimized, FP8)",gpu-only,21.35,27.75,1.416,9.988,0.6175,46.8,False
+groot,"RTX 4090 (optimized, offboard)",gpu-only,7.94,9.13,1.628,3.266,0.5751,125.9,False
+groot,Orin + RPU-1 (co-processor),copro,15.16,20.26,0.568,0.425,0.0037,66.0,True
+groot,Thor + RPU-1 (co-processor),copro,12.06,15.51,0.790,0.425,0.0037,82.9,True
+groot,RPU-1 standalone,standalone,12.17,12.41,0.145,0.425,0.0037,82.2,True
+openvla,"OpenVLA @ Orin (W4, NanoLLM)",gpu-only,340.13,459.18,13.652,172.234,5.9767,2.9,False
+openvla,OpenVLA @ Thor (optimized FP8),gpu-only,289.30,376.09,20.205,242.067,16.9127,3.5,False
+openvla,OpenVLA @ 4090 (optimized BF16),gpu-only,137.90,158.59,28.464,108.097,20.4997,7.3,False
+openvla,OpenVLA @ RPU-1 (W4 streamed),standalone,280.21,285.81,2.726,213.251,1.6077,3.6,False
+oft,OpenVLA-OFT @ Thor (optimized FP8),gpu-only,81.36,105.77,5.676,34.127,2.3836,12.3,False
+oft,OpenVLA-OFT @ Thor + RPU-1,copro,83.52,98.93,3.532,29.892,0.2391,12.0,False
+s1,S1-class @ Orin (optimized INT8),gpu-only,3.48,4.70,0.117,2.217,0.0737,287.0,False
+s1,S1-class @ Thor (optimized FP8),gpu-only,3.27,4.25,0.210,2.041,0.1332,305.8,False
+s1,S1-class @ RPU-1,standalone,0.33,0.33,0.004,0.189,0.0026,3057.5,True

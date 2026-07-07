@@ -1,0 +1,13 @@
+anchor,measured_ms,predicted_ms,error_pct,source
+pi0 1-cam Triton bf16 @4090,23.6,23.1,-2.0,github.com/dexmal/realtime-vla
+pi0 2-cam Triton bf16 @4090,32.9,31.8,-3.3,github.com/dexmal/realtime-vla
+pi0 3-cam Triton bf16 @4090,39.2,40.7,3.8,github.com/dexmal/realtime-vla
+pi0.5 3-cam JAX bf16 @4090 (5 steps),76.0,75.3,-0.9,"RTC paper, arXiv:2506.07339 Table 1"
+pi0.5 prefill only @4090,46.0,49.6,7.7,"RTC paper, arXiv:2506.07339 Sec. 1"
+OpenVLA bf16 @4090,163.0,181.0,11.1,"OpenVLA paper, arXiv:2406.09246 (6.1 Hz)"
+OpenVLA fp16 @Orin,840.0,785.8,-6.4,jetson-ai-lab.com/openvla (NanoLLM)
+OpenVLA W4 @Orin,336.0,340.1,1.2,jetson-ai-lab.com/openvla (NanoLLM)
+GR00T-N1.6 TRT E2E @Thor,87.0,97.9,12.5,NVIDIA Isaac-GR00T deployment README
+GR00T-N1.6 backbone (vision+VLM) @Thor,38.0,40.9,7.7,NVIDIA Isaac-GR00T deployment README
+GR00T-N1.6 DiT head (4 steps) @Thor,49.0,56.9,16.2,NVIDIA Isaac-GR00T deployment README
+GR00T-N1.6 DiT head (4 steps) @Orin,78.6,58.9,-25.1,NVIDIA Isaac-GR00T deployment README

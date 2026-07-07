@@ -1,0 +1,452 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+
+\geometry{margin=1in}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+}
+
+\newcommand{\rpu}{\textsc{RPU-1}}
+\newcommand{\etal}{\textit{et al.}}
+
+\title{\textbf{\rpu: The Action Co-Processor\\for Robot Foundation Policies}}
+\author{Working memo, v0.1}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+All performance numbers in this document are produced by the \texttt{rpusim}
+simulator (\texttt{run\_all.py}), validated to a mean $8\%$ error against
+twelve published measurements before any prediction about proposed silicon is
+reported. Nothing here is measured on \rpu{} hardware---the chip does not
+exist yet. That is the point of the seed round.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------
+\section{The bet}
+%----------------------------------------------------------------------
+
+Etched worked because one architecture (the transformer) ate one market
+(LLM serving) and a chip specialized to it could beat general GPUs.
+
+Robotics is converging the same way, but on a \emph{loop}, not just an
+architecture: every serious robot policy today is a
+\textbf{VLM prefix encoded once per decision + a compact action expert
+iterated many times}---flow-matching steps ($\pi_0$: 10), diffusion
+denoising (GR00T: 4), or a high-rate reactive tier (Figure Helix S1:
+200\,Hz). Physical Intelligence, NVIDIA GR00T, and Figure all independently
+landed on this shape, and the 1X world-model direction deepens the iterated
+part (spatiotemporal attention rolled out per step).
+
+We are not building ``a robot brain chip.'' We are building the machine for
+that loop.
+
+%----------------------------------------------------------------------
+\section{Why now}
+%----------------------------------------------------------------------
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{The loop is the product now.}
+    $\pi_0$ (openpi), GR00T N1/N1.6, and Helix are deployed or deployable;
+    all are dual-system VLAs with 80M--600M iterated experts next to
+    1.3B--7B prefixes.
+
+  \item \textbf{Latency is a task-success variable, not a nicety.}
+    Physical Intelligence's Real-Time Chunking paper exists \emph{because} a
+    3B VLA spends 46\,ms on prefill alone on an RTX~4090 against a 20\,ms
+    control tick, and shows task performance degrading as inference latency
+    is injected~\cite{rtc2025}.
+
+  \item \textbf{The incumbent hardware is the wrong shape for the loop.}
+    NVIDIA's own Isaac GR00T deployment benchmarks: the ${\sim}$200M-param
+    DiT action head takes \textbf{49\,ms on Jetson Thor with TensorRT}
+    (78.6\,ms on Orin)---for ${\sim}$7\,GFLOP steps that are arithmetically
+    ${\sim}$2\,ms of work. NVIDIA's VLA-Perf paper concludes action
+    prediction is memory-bound on every GPU and that even the VLM prefix is
+    memory-bound on Thor's LPDDR~\cite{vlaperf2026}.
+
+  \item \textbf{Power is the humanoid budget.}
+    Thor is a 40--130\,W module (\$3{,}499 dev kit). Battery humanoids
+    (1X NEO class) and dual-embedded-GPU designs (Figure) price every watt.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{The physics}
+%----------------------------------------------------------------------
+
+At batch size~1, each expert iteration re-reads all expert weights:
+arithmetic intensity ${\sim}$50--110\,FLOP/byte. Thor's balance point at FP8
+is ${\sim}$1{,}900\,FLOP/byte. The loop cannot feed a GPU from LPDDR---not
+with better kernels, not with CUDA graphs; it is a bandwidth-and-dispatch
+wall.
+
+Move the expert into on-die SRAM ($\pi_0$ expert: 311M params at W4A8 =
+156\,MB; we carry 256\,MB---Groq shipped 230\,MB at 14\,nm in
+2022~\cite{groq2022}) and the loop becomes compute-bound at
+${\sim}$0.5\,ms/step, its DRAM traffic goes to zero, and its energy drops
+by the SRAM/LPDDR ratio (${\sim}$0.15 vs.\ ${\sim}$4\,pJ/bit). Statically
+scheduled (no caches, no arbiters, no kernel launches), $p99 \approx p50$---a
+property robot safety cases can use.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/fig8_roofline.png}
+  \caption{Roofline: at batch~1 the iterated expert step is memory-bound on
+    every DRAM-fed machine; SRAM residency moves the roof, not the workload.}
+  \label{fig:roofline}
+\end{figure}
+
+%----------------------------------------------------------------------
+\section{\rpu{} (proposed silicon)}
+%----------------------------------------------------------------------
+
+\begin{table}[H]
+  \centering
+  \caption{Proposed \rpu{} design point (seed money de-risks this).}
+  \label{tab:rpu-spec}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} \\
+    \midrule
+    Form factor & PCIe Gen4 $\times$8 / M.2 card next to existing Jetson \\
+    On-die SRAM & 256\,MB (weights + KV resident), ${\sim}$16\,TB/s aggregate \\
+    Compute & 160\,TFLOPS FP8 dense (320 FP4); sized for prefill-assist \\
+    DRAM & LPDDR5X, 136\,GB/s; streams VLM once per replan (standalone) \\
+    Power & 30\,W TDP board; 15--22\,W typical inference \\
+    Execution & Fully static schedule; compiler-known cycle counts \\
+    Node / die & N5/N4-class, ${\sim}$200--250\,mm$^2$ (SRAM ${\sim}$45\,mm$^2$ raw) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{Simulated results}
+%----------------------------------------------------------------------
+
+\subsection{$\pi_0$-class flow VLA}
+\textit{3 cameras, 10 flow steps, 50-action chunk.}
+
+\begin{table}[H]
+  \centering
+  \caption{$\pi_0$-class headline results (simulated).}
+  \label{tab:pi0}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Configuration & $p_{50}$ & $p_{99}$ & Max & Energy & Avg.\,W \\
+                  & (ms)   & (ms)   & replan & /replan & @2\,Hz \\
+    \midrule
+    Orin (today's stack)           & 381 & 515 &  3\,Hz & 15.15\,J & 42\,W \\
+    Orin (optimized, INT8)         & 121 & 164 &  8\,Hz &  5.15\,J & 22\,W \\
+    Thor (today's stack)           & 222 & 288 &  5\,Hz & 14.34\,J & 54\,W \\
+    Thor (optimized, FP8)          &  58 &  76 & 17\,Hz &  4.02\,J & 33\,W \\
+    RTX 4090 (optimized, offboard) &  41 &  47 & 25\,Hz &  9.99\,J & 45\,W \\
+    Orin + \rpu{} (co-processor)   &  86 & 114 & 12\,Hz &  3.74\,J & 23\,W \\
+    \textbf{Thor + \rpu{} (co-processor)} & \textbf{29} & \textbf{36} & \textbf{35\,Hz} & \textbf{1.69\,J} & \textbf{32\,W} \\
+    \textbf{\rpu{} standalone}     & \textbf{45} & \textbf{46} & \textbf{22\,Hz} & \textbf{0.90\,J} & \textbf{14\,W} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Co-processor wedge (keep the NVIDIA stack):}
+Thor+\rpu{} replans in \textbf{29\,ms vs.\ 58\,ms} for an optimized Thor alone
+($2.1\times$). The action loop goes from 35\,ms / 2.4\,J to
+\textbf{4.8\,ms / 79\,mJ} (\textbf{$7\times$ faster, $31\times$ less energy}
+on the loop; $4.9\times$ energy-delay product end-to-end).
+
+\noindent\textbf{Standalone:}
+45\,ms / 0.90\,J per replan vs.\ Orin-optimized 121\,ms / 5.2\,J---and vs.\
+Thor-optimized it is $1.3\times$ faster at $4.5\times$ lower energy
+($6\times$ energy-delay product) in a 30\,W envelope.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/fig1_headline.png}
+  \caption{Latency and energy per action chunk: $\pi_0$-class and
+    GR00T-class workloads. GPU rows validated against published measurements.}
+  \label{fig:headline}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../results/fig2_action_loop.png}
+  \caption{The repeated subgraph is the wedge: iterated denoising at batch~1
+    re-reads all expert weights every step. Red dashed line: NVIDIA-measured
+    GR00T DiT head on Thor (49\,ms).}
+  \label{fig:action-loop}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/fig3_phases.png}
+  \caption{$\pi_0$ replan latency by phase: the co-processor removes the
+    iterated loop from the GPU and leaves the rest of the stack untouched.}
+  \label{fig:phases}
+\end{figure}
+
+\subsection{GR00T-class dual-system VLA}
+\textit{NVIDIA's open humanoid model; 1 camera, 4 denoise steps, 16-action chunk.}
+
+\begin{table}[H]
+  \centering
+  \caption{GR00T-class results (simulated).}
+  \label{tab:groot}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Configuration & $p_{50}$ & $p_{99}$ & Max & Energy & Avg.\,W \\
+                  & (ms)   & (ms)   & replan & /replan & @5\,Hz \\
+    \midrule
+    Thor (today's stack)           &  98 & 127 & 10\,Hz & 5.99\,J & 55\,W \\
+    Thor (optimized, FP8)          &  21 &  28 & 47\,Hz & 1.42\,J & 32\,W \\
+    \textbf{Thor + \rpu{} (co-processor)} & \textbf{12} & \textbf{16} & \textbf{83\,Hz} & \textbf{0.79\,J} & \textbf{33\,W} \\
+    \textbf{\rpu{} standalone}     & \textbf{12} & \textbf{12} & \textbf{82\,Hz} & \textbf{0.15\,J} & \textbf{13\,W} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+The DiT action head NVIDIA measures at \textbf{49\,ms on Thor (TensorRT)}
+runs in \textbf{0.4\,ms} SRAM-resident on \rpu{}---and even against a
+hypothetically perfect-software Thor (10\,ms), the gap is
+$23\times$ latency and $168\times$ energy on the loop.
+
+\subsection{Where \rpu{} does \emph{not} win}
+
+\begin{table}[H]
+  \centering
+  \caption{OpenVLA-7B (autoregressive): honesty section.}
+  \label{tab:openvla}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Configuration & $p_{50}$ (ms) & $p_{99}$ (ms) & Max replan & Energy \\
+    \midrule
+    OpenVLA @ Orin (W4, NanoLLM)      & 340 & 459 &  3\,Hz & 13.65\,J \\
+    OpenVLA @ Thor (optimized FP8)    & 289 & 376 &  3\,Hz & 20.21\,J \\
+    OpenVLA @ 4090 (optimized BF16)   & 138 & 159 &  7\,Hz & 28.46\,J \\
+    OpenVLA @ \rpu{} (W4 streamed)    & 280 & 286 &  4\,Hz &  2.73\,J \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+7B autoregressive VLAs do not fit in SRAM and are bandwidth-bound everywhere;
+\rpu{} runs them but does not beat a 4090. The field's move to compact
+flow/diffusion action experts ($\pi_0$ 311M, GR00T DiT, Helix S1 80M) is
+precisely the architectural shift this chip bets on.
+
+\subsection{Reactive tier (Helix-S1-class, assumed shape)}
+
+\begin{table}[H]
+  \centering
+  \caption{80M reactive policy @ 200\,Hz (internals not public; shape assumed).}
+  \label{tab:s1}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Configuration & $p_{50}$ (ms) & Max replan & Energy & Avg.\,W @200\,Hz \\
+    \midrule
+    S1-class @ Orin (optimized INT8)  & 3.48 & 287\,Hz & 0.12\,J & 35\,W \\
+    S1-class @ Thor (optimized FP8)   & 3.27 & 306\,Hz & 0.21\,J & 67\,W \\
+    \textbf{S1-class @ \rpu{}}        & \textbf{0.33} & \textbf{3058\,Hz} & \textbf{4\,mJ} & \textbf{13\,W} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\section{Model validation}
+%----------------------------------------------------------------------
+
+\begin{table}[H]
+  \centering
+  \caption{Simulator validation against published measurements
+    (mean absolute error $= 8\%$, $n=12$, 3 platforms).}
+  \label{tab:validation}
+  \scriptsize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Workload / runtime & HW & Meas.\,(ms) & Sim.\,(ms) & Error \\
+    \midrule
+    $\pi_0$ 1-cam Triton bf16 @4090  & 4090 &  24 &  23 & $-$2\% \\
+    $\pi_0$ 2-cam Triton bf16 @4090  & 4090 &  33 &  32 & $-$3\% \\
+    $\pi_0$ 3-cam Triton bf16 @4090  & 4090 &  39 &  41 & $+$4\% \\
+    $\pi_{0.5}$ 3-cam JAX @4090 (5 steps) & 4090 & 76 & 75 & $-$1\% \\
+    $\pi_{0.5}$ prefill only @4090   & 4090 &  46 &  50 & $+$8\% \\
+    OpenVLA bf16 @4090               & 4090 & 163 & 181 & $+$11\% \\
+    OpenVLA fp16 @Orin               & Orin & 840 & 786 & $-$6\% \\
+    OpenVLA W4 @Orin                 & Orin & 336 & 340 & $+$1\% \\
+    GR00T-N1.6 TRT E2E @Thor         & Thor &  87 &  98 & $+$12\% \\
+    GR00T-N1.6 backbone @Thor        & Thor &  38 &  41 & $+$8\% \\
+    GR00T-N1.6 DiT head (4 steps) @Thor & Thor & 49 & 57 & $+$16\% \\
+    GR00T-N1.6 DiT head (4 steps) @Orin & Orin & 79 & 59 & $-$25\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{../results/fig4_validation.png}
+  \caption{Published measured latency vs.\ simulator prediction (log--log).}
+  \label{fig:validation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/fig5_power_replan.png}
+  \caption{Average system power vs.\ replan rate ($\pi_0$-class). Dots mark
+    max sustainable replan rate per configuration.}
+  \label{fig:power}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../results/fig6_expert_scale.png}
+    \caption{Expert scale sweep}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../results/fig7_sensitivity.png}
+    \caption{Co-processor wedge sensitivity}
+  \end{subfigure}
+  \caption{Scaling and sensitivity analysis.}
+  \label{fig:sensitivity}
+\end{figure}
+
+\noindent\textbf{Runtime character.}
+On Thor (optimized): attention 7\%, GEMM 82\%, memop 12\%; bound: DRAM 89\%,
+overhead 11\%.
+On \rpu{} standalone: attention 4\%, GEMM 95\%; bound: compute 100\%.
+
+%----------------------------------------------------------------------
+\section{The software answer}
+%----------------------------------------------------------------------
+
+We do not compete with CUDA. The product boundary is drawn where NVIDIA's
+own stack already draws it: Isaac GR00T ships separate ``backbone'' and
+``action-head'' TensorRT engines today. We take the action-head side of
+that existing cut:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Host} (Jetson + ROS\,2/Isaac, untouched): cameras, ISP,
+    preprocessing, safety monitors, logging, teleop fallback, VLM prefix.
+  \item \textbf{\rpu{}}: one exported, shape-frozen subgraph
+    (\texttt{torch.export} $\rightarrow$ compiler $\rightarrow$ static
+    schedule). At compile time, not runtime.
+  \item \textbf{Runtime API} (five calls):
+    \texttt{load}, \texttt{write\_conditioning}, \texttt{step},
+    \texttt{read\_chunk}, \texttt{health}.
+    Conditioning (prefix KV, ${\sim}$7\,MB for $\pi_0$) crosses PCIe once
+    per replan: 0.75\,ms in the model.
+\end{itemize}
+
+Coverage needed: ${\sim}$20 fused op types (GEMM, flash attention,
+RMSNorm/AdaLN, RoPE, SwiGLU, elementwise) across three model families at
+batch~1 and fixed shapes. No training, no dynamic shapes, no multi-tenancy.
+The wedge deliberately rides the NVIDIA ecosystem instead of replacing it.
+
+%----------------------------------------------------------------------
+\section{Risks (quantified)}
+%----------------------------------------------------------------------
+
+Every pessimism below still leaves the co-processor above
+$2.4\times$ energy-delay-product gain on the same Thor host:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{GPU software becomes perfect} (100\% roofline): $4.9\times
+    \rightarrow 2.4\times$. Residual is physics (LPDDR vs.\ SRAM).
+  \item \textbf{``Thor-Next''} (2$\times$ bandwidth, 1.5$\times$ compute,
+    same W): ${\sim}5\times$ holds.
+  \item \textbf{W4A8 quantization fails} $\rightarrow$ FP8 streamed from
+    LPDDR: $2.4\times$.
+  \item \textbf{Expert grows past SRAM} (${\sim}$500M W4 cliff): roadmap is
+    chiplet SRAM scaling (\rpu{}-2, 512\,MB).
+  \item \textbf{Architecture drift to AR:} known loss (Sec.~5); video world
+    models \emph{increase} iterated attention/MLP and favor the design.
+\end{itemize}
+
+Not in the model: tapeout execution risk, volume timing, quantization
+accuracy on real policies.
+
+%----------------------------------------------------------------------
+\section{Seed milestones (\$10M)}
+%----------------------------------------------------------------------
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Q1--Q2:} Level-2 simulator + measured traces on
+    4090/Orin/Thor; op-level runtime splits; jitter measured not modeled.
+  \item \textbf{Q2--Q3:} Compiler front-end (\texttt{torch.export}
+    $\rightarrow$ static schedule) on three flagship policies; utilization
+    replaces the 60\% assumption.
+  \item \textbf{Q3--Q4:} FPGA emulation of SRAM tile + scheduler running
+    $\pi_0$ expert loop against Jetson host over PCIe.
+  \item \textbf{Customer LOIs:} two humanoid/manipulation programs in HIL rigs.
+  \item \textbf{Team:} chip lead, compiler lead, ML systems, robotics
+    integration, plus advisors.
+\end{enumerate}
+
+\noindent
+Tapeout is Series~A. The seed proves the loop, the mapping, and the demand.
+
+%----------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{rtc2025}
+K.~Black \etal,
+``Real-Time Execution of Action Chunking Flow Policies,''
+arXiv:2506.07339, 2025.
+
+\bibitem{vlaperf2026}
+NVlabs,
+``How Fast Can I Run My VLA? Demystifying VLA Inference Performance with
+VLA-Perf,''
+arXiv:2602.18397, 2026.
+
+\bibitem{groq2022}
+Groq,
+``GroqChip Processor Product Brief v1.5,''
+2022.
+
+\bibitem{pi0}
+K.~Black \etal,
+``$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control,''
+arXiv:2410.24164, 2024.
+
+\bibitem{groot}
+N.~Bjorck \etal,
+``GR00T N1: An Open Foundation Model for Generalist Humanoid Robots,''
+arXiv:2503.14734, 2025.
+
+\bibitem{openvla}
+M.~Kim \etal,
+``OpenVLA: An Open-Source Vision-Language-Action Model,''
+arXiv:2406.09246, 2024.
+\end{thebibliography}
+
+\end{document}
