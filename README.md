@@ -6,12 +6,11 @@ robot foundation policies, comparing today's robot compute (Jetson AGX Orin,
 Jetson Thor, RTX 4090) against **RPU-1**, a proposed 30 W SRAM-resident
 action co-processor.
 
-This is the artifact behind the claim, not a slide: every workload shape
-comes from primary sources, every GPU baseline is validated against a
+Every workload shape comes from primary sources, every GPU baseline is validated against a
 published measurement, and every RPU-1 assumption is explicit and swept in
 the sensitivity analysis.
 
-## Run it
+## Run
 
 ```bash
 python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
@@ -36,7 +35,7 @@ root after build). Rebuild figures first if numbers changed:
 ```
 
 
-## The one-paragraph thesis
+## Thesis
 
 Robot foundation policies have converged on a two-part structure: a VLM
 prefix encoded **once** per replan, and a compact action expert (80M-600M
@@ -131,7 +130,7 @@ Hardware
   d-Matrix published figures (SRAM ~0.3 pJ/bit vs HBM ~3 pJ/bit); industry
   LPDDR5 figures 3-10 pJ/bit. Mid-range values used, swept +/-50%.
 
-## What this simulator is NOT
+## Limitations
 
 - Not a cycle-accurate model, and not a compiler: RPU-1 utilization is an
   assumption (60%, swept 45-75%), not a demonstrated mapping. Level 2
@@ -162,4 +161,3 @@ tests/          invariants incl. the validation contract
 results/        generated: RESULTS.md, figures, CSVs
 MEMO.md         investor-facing narrative built on these results
 ```
-# onboard_hardware
